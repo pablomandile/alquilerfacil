@@ -136,6 +136,14 @@ function verDocumento(d: Documento) {
     };
 }
 
+function borrarGasto() {
+    if (!props.gasto) return;
+    if (!window.confirm('Se borra el gasto con sus comprobantes. ¿Seguro?')) {
+        return;
+    }
+    router.delete(rutasGastos.destroy(props.gasto.id).url);
+}
+
 function borrarDocumento(id: number) {
     router.delete(rutasGastosDocumentos.destroy(id).url, {
         preserveScroll: true,
@@ -574,6 +582,18 @@ function enviar() {
                 </Button>
                 <Button as-child variant="outline" type="button">
                     <Link :href="rutasGastos.index()">Cancelar</Link>
+                </Button>
+                <!-- Sólo si está impago (el original, no lo que se esté
+                     tildando ahora): uno pagado hay que desmarcarlo antes. -->
+                <Button
+                    v-if="gasto && !gasto.pagado"
+                    type="button"
+                    variant="ghost"
+                    class="text-muted-foreground ml-auto"
+                    @click="borrarGasto"
+                >
+                    <Trash2 class="size-4" />
+                    Eliminar
                 </Button>
             </div>
         </form>

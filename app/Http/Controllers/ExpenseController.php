@@ -154,6 +154,12 @@ class ExpenseController extends Controller
     {
         $this->authorize('delete', $expense);
 
+        // Un gasto pagado es plata que ya se movió: para borrarlo, primero hay
+        // que desmarcarlo como pagado.
+        if ($expense->pagado) {
+            return back()->with('error', 'No se puede borrar un gasto pagado. Desmarcalo como pagado primero.');
+        }
+
         $expense->delete();
 
         return to_route('gastos.index')->with('success', 'Gasto eliminado.');

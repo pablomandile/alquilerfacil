@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { Paperclip, Pencil, Plus, Receipt } from '@lucide/vue';
+import { Paperclip, Pencil, Plus, Receipt, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import EstadoBadge from '@/components/EstadoBadge.vue';
@@ -74,6 +74,17 @@ function aplicarFiltros() {
         ),
         { preserveState: true, preserveScroll: true },
     );
+}
+
+function borrar(g: Gasto) {
+    if (
+        !window.confirm(
+            `Se borra «${g.descripcion || g.categoria}» con sus comprobantes. ¿Seguro?`,
+        )
+    ) {
+        return;
+    }
+    router.delete(rutasGastos.destroy(g.id).url, { preserveScroll: true });
 }
 
 const total = computed(() =>
@@ -251,6 +262,16 @@ function verDocumento(d: Documento) {
                                 <Pencil class="size-4" />
                                 <span class="sr-only">Editar</span>
                             </Link>
+                        </Button>
+                        <Button
+                            v-if="puedeGestionar && !g.pagado"
+                            size="icon"
+                            variant="ghost"
+                            class="text-muted-foreground size-8"
+                            @click="borrar(g)"
+                        >
+                            <Trash2 class="size-4" />
+                            <span class="sr-only">Eliminar</span>
                         </Button>
                     </div>
                 </div>
