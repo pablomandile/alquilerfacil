@@ -7,6 +7,7 @@ use App\Models\RentAdjustment;
 use App\Services\Ajustes\AplicadorDeAjuste;
 use App\Services\Ajustes\GeneradorDePropuestas;
 use App\Services\Ajustes\PropuestaDeAjuste;
+use App\Services\Indices\SincronizadorDeIndices;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -71,17 +72,34 @@ class RentAdjustmentController extends Controller
         ]);
     }
 
-    public function recalcular(GeneradorDePropuestas $generador): RedirectResponse
+    /**
+     * Baja los índices y después recalcula.
+     *
+     * Sin la sincronización, el botón sólo volvía a mirar lo que ya estaba en la
+     * base: si la tarea programada no había traído el IPC del mes, el cartel de
+     * «esperando que se publique» seguía aunque el INDEC ya lo hubiera publicado.
+     */
+    public function recalcular(GeneradorDePropuestas $generador, SincronizadorDeIndices $sincronizador): RedirectResponse
     {
+        // Si una fuente falla se recalcula igual con lo que haya: el otro índice
+        // pudo haber entrado, y lo que ya estaba guardado sigue sirviendo.
+        $fallidos = $sincronizador->sincronizar()->reject(fn ($r) => $r->exitoso());
+
         $resultados = $generador->generar();
         $nuevas = $resultados->filter(fn ($r) => $r instanceof PropuestaDeAjuste)->count();
 
-        return back()->with(
-            'success',
-            $nuevas === 0
-                ? 'No hay ajustes nuevos para proponer.'
-                : "Se calcularon {$nuevas} ajustes."
-        );
+        $mensaje = match ($nuevas) {
+            0 => 'No hay ajustes nuevos para proponer.',
+            1 => 'Se calculó 1 ajuste.',
+            default => "Se calcularon {$nuevas} ajustes.",
+        };
+
+        if ($fallidos->isNotEmpty()) {
+            return back()->with('error', 'No se pudieron actualizar los índices ('.
+                $fallidos->map(fn ($r) => $r->resumen())->implode(' ').'). '.$mensaje);
+        }
+
+        return back()->with('success', $mensaje);
     }
 
     public function aplicar(Request $request, RentAdjustment $adjustment, AplicadorDeAjuste $aplicador): RedirectResponse
