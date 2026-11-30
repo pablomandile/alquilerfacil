@@ -29,6 +29,7 @@ type Gasto = {
     categoria: string;
     descripcion: string | null;
     periodo: string;
+    mes_pago: string;
     monto: string;
     vencimiento: string | null;
     a_cargo_de: string;
@@ -207,6 +208,9 @@ function verDocumento(d: Documento) {
                         <p class="text-muted-foreground text-sm">
                             {{ g.propiedad }} · {{ g.categoria }} ·
                             {{ g.periodo }}
+                            <span v-if="g.mes_pago !== g.periodo">
+                                · se paga {{ g.mes_pago }}
+                            </span>
                         </p>
                         <p class="text-muted-foreground mt-1 text-xs">
                             A cargo de {{ g.a_cargo_de_label }}

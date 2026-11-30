@@ -213,6 +213,7 @@ class DocumentosDeGastoTest extends TestCase
             'categoria' => 'expensas',
             'descripcion' => 'Expensas de prueba',
             'periodo' => today()->toDateString(),
+            'mes_pago' => today()->toDateString(),
             'monto' => 50000,
             'vencimiento' => today()->addDays(10)->toDateString(),
             'a_cargo_de' => 'inquilino',

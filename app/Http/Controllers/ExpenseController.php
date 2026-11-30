@@ -54,6 +54,7 @@ class ExpenseController extends Controller
                 'categoria' => $g->categoria->label(),
                 'descripcion' => $g->descripcion,
                 'periodo' => $g->periodo->format('m/Y'),
+                'mes_pago' => $g->mes_pago->format('m/Y'),
                 'monto' => $g->monto,
                 'vencimiento' => $g->vencimiento?->format('d/m/Y'),
                 'a_cargo_de' => $g->a_cargo_de->value,
@@ -116,6 +117,7 @@ class ExpenseController extends Controller
                 'categoria' => $expense->categoria->value,
                 'a_cargo_de' => $expense->a_cargo_de->value,
                 'periodo' => $expense->periodo->toDateString(),
+                'mes_pago' => $expense->mes_pago->toDateString(),
                 'vencimiento' => $expense->vencimiento?->toDateString(),
                 'fecha_pago' => $expense->fecha_pago?->toDateString(),
                 'documentos' => $expense->documents->map(fn (ExpenseDocument $d) => [
@@ -193,6 +195,7 @@ class ExpenseController extends Controller
             'categoria' => ['required', Rule::enum(CategoriaGasto::class)],
             'descripcion' => ['nullable', 'string', 'max:255'],
             'periodo' => ['required', 'date'],
+            'mes_pago' => ['required', 'date'],
             'monto' => ['required', 'numeric', 'min:0'],
             'vencimiento' => ['nullable', 'date'],
             'a_cargo_de' => ['required', Rule::enum(ACargoDe::class)],

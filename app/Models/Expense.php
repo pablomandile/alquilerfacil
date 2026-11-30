@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Storage;
  * @property CategoriaGasto $categoria
  * @property string|null $descripcion
  * @property CarbonInterface $periodo
+ * @property CarbonInterface $mes_pago
  * @property numeric-string $monto
  * @property CarbonInterface|null $vencimiento
  * @property ACargoDe $a_cargo_de
@@ -35,7 +36,7 @@ use Illuminate\Support\Facades\Storage;
  */
 #[Fillable([
     'property_id', 'contract_id', 'tipo', 'categoria', 'descripcion', 'periodo',
-    'monto', 'vencimiento', 'a_cargo_de', 'pagado', 'fecha_pago', 'notas',
+    'mes_pago', 'monto', 'vencimiento', 'a_cargo_de', 'pagado', 'fecha_pago', 'notas',
 ])]
 class Expense extends Model implements Repartible
 {
@@ -49,6 +50,11 @@ class Expense extends Model implements Repartible
      */
     protected static function booted(): void
     {
+        // Sin mes de pago explícito, se cobra en el mes del período.
+        static::creating(function (Expense $expense): void {
+            $expense->mes_pago ??= $expense->periodo;
+        });
+
         static::deleting(function (Expense $expense): void {
             $expense->shares()->delete();
             Storage::disk('local')->deleteDirectory("gastos/{$expense->id}");
@@ -59,6 +65,7 @@ class Expense extends Model implements Repartible
     {
         return [
             'periodo' => 'date',
+            'mes_pago' => 'date',
             'vencimiento' => 'date',
             'fecha_pago' => 'date',
             'monto' => 'decimal:2',
@@ -191,8 +198,9 @@ class Expense extends Model implements Repartible
 
     /**
      * Los gastos que van en el aviso al inquilino de un mes: los que están a su
-     * cargo, enteros o a medias, con período en ese mes. Va por el período y no
-     * por el vencimiento: una factura del mes puede vencer en el anterior.
+     * cargo, enteros o a medias, con mes de pago en ese mes. Va por el mes de
+     * pago y no por el período (la luz de octubre se paga en noviembre) ni por
+     * el vencimiento (una factura del mes puede vencer en el anterior).
      *
      * @param  Builder<Expense>  $query
      * @return Builder<Expense>
@@ -201,7 +209,7 @@ class Expense extends Model implements Repartible
     {
         return $query
             ->whereIn('a_cargo_de', [ACargoDe::Inquilino, ACargoDe::Mitades])
-            ->whereBetween('periodo', [
+            ->whereBetween('mes_pago', [
                 $mes->copy()->startOfMonth()->toDateString(),
                 $mes->copy()->endOfMonth()->toDateString(),
             ])

@@ -260,8 +260,8 @@ class PropertyController extends Controller
     }
 
     /**
-     * El alquiler del mes más los gastos a cargo del inquilino que vencen en el
-     * mes en curso: lo que se le informa para que pague. El cuadro y el mensaje
+     * El alquiler del mes más los gastos a cargo del inquilino que se pagan en
+     * el mes en curso: lo que se le informa para que pague. El cuadro y el mensaje
      * son siempre iguales; el estado de pago se controla en Cobranzas, no acá.
      *
      * @return array<string, mixed>
@@ -284,8 +284,8 @@ class PropertyController extends Controller
             $venceAlquiler = $mes->copy()->day($dia);
         }
 
-        // Gastos a cargo del inquilino, enteros o a medias, del período de este
-        // mes. En los compartidos se informa sólo su mitad.
+        // Gastos a cargo del inquilino, enteros o a medias, con mes de pago en
+        // este mes. En los compartidos se informa sólo su mitad.
         $gastos = $contrato->property->expenses()
             ->delAvisoDe($mes)
             ->with('documents')

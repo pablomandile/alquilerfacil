@@ -299,6 +299,7 @@ class AccesoDeDuenoTest extends TestCase
             'categoria' => $extraordinario ? 'reparacion' : 'luz',
             'descripcion' => 'Gasto de prueba',
             'periodo' => today()->toDateString(),
+            'mes_pago' => today()->toDateString(),
             'monto' => 50000,
             'vencimiento' => today()->addDays(10)->toDateString(),
             'a_cargo_de' => $extraordinario ? 'propietarios' : 'inquilino',

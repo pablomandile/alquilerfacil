@@ -4,6 +4,7 @@ import { Download, Eye, FileText, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import SelectorMes from '@/components/SelectorMes.vue';
 import VisorArchivo, {
     type ArchivoVisible,
 } from '@/components/VisorArchivo.vue';
@@ -55,6 +56,7 @@ const props = defineProps<{
         categoria: string;
         descripcion: string | null;
         periodo: string;
+        mes_pago: string;
         monto: string;
         vencimiento: string | null;
         a_cargo_de: string;
@@ -73,6 +75,15 @@ defineOptions({
     },
 });
 
+/* Primer día de un mes, contado desde el actual (0 = este, -1 = el anterior),
+   en hora local: con toISOString la última noche del mes ya sería el próximo. */
+function primeroDelMes(desplazamiento: number): string {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + desplazamiento);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+}
+
 const form = useForm<{
     property_id: number | null;
     contract_id: number | null;
@@ -80,6 +91,7 @@ const form = useForm<{
     categoria: string;
     descripcion: string;
     periodo: string;
+    mes_pago: string;
     monto: string;
     vencimiento: string;
     a_cargo_de: string;
@@ -94,8 +106,9 @@ const form = useForm<{
     tipo: props.gasto?.tipo ?? 'servicio',
     categoria: props.gasto?.categoria ?? 'luz',
     descripcion: props.gasto?.descripcion ?? '',
-    periodo:
-        props.gasto?.periodo ?? new Date().toISOString().slice(0, 8) + '01',
+    // Lo habitual: la factura del mes pasado se le cobra al inquilino en este.
+    periodo: props.gasto?.periodo ?? primeroDelMes(-1),
+    mes_pago: props.gasto?.mes_pago ?? primeroDelMes(0),
     monto: props.gasto?.monto ?? '',
     vencimiento: props.gasto?.vencimiento ?? '',
     a_cargo_de: props.gasto?.a_cargo_de ?? 'inquilino',
@@ -104,41 +117,6 @@ const form = useForm<{
     notas: props.gasto?.notas ?? '',
     factura: null,
     comprobante: null,
-});
-
-/* Período: se elige mes y año por separado (el mes en letras), pero viaja como
-   fecha con día 1, que es como lo guarda el backend. */
-const meses = Array.from({ length: 12 }, (_, i) => {
-    const nombre = new Date(2020, i, 1).toLocaleDateString('es-AR', {
-        month: 'long',
-    });
-    return {
-        value: i + 1,
-        label: nombre.charAt(0).toUpperCase() + nombre.slice(1),
-    };
-});
-
-const anioActual = new Date().getFullYear();
-const anios = computed(() => {
-    const lista: number[] = [];
-    for (let a = anioActual + 1; a >= anioActual - 5; a--) lista.push(a);
-
-    // Si se está editando un gasto de un año fuera del rango, se incluye igual.
-    const anioForm = Number(form.periodo.slice(0, 4));
-    if (anioForm && !lista.includes(anioForm)) {
-        lista.push(anioForm);
-        lista.sort((x, y) => y - x);
-    }
-    return lista;
-});
-
-const periodoMes = ref(
-    Number(form.periodo.slice(5, 7)) || new Date().getMonth() + 1,
-);
-const periodoAnio = ref(Number(form.periodo.slice(0, 4)) || anioActual);
-
-watch([periodoMes, periodoAnio], ([mes, anio]) => {
-    form.periodo = `${anio}-${String(mes).padStart(2, '0')}-01`;
 });
 
 function elegirArchivo(campo: 'factura' | 'comprobante', evento: Event) {
@@ -385,34 +363,28 @@ function enviar() {
 
                 <div class="grid gap-2">
                     <Label for="periodo-mes">Período</Label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <select
-                            id="periodo-mes"
-                            v-model.number="periodoMes"
-                            class="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
-                        >
-                            <option
-                                v-for="m in meses"
-                                :key="m.value"
-                                :value="m.value"
-                            >
-                                {{ m.label }}
-                            </option>
-                        </select>
-                        <select
-                            v-model.number="periodoAnio"
-                            aria-label="Año del período"
-                            class="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
-                        >
-                            <option v-for="a in anios" :key="a" :value="a">
-                                {{ a }}
-                            </option>
-                        </select>
-                    </div>
+                    <SelectorMes
+                        id="periodo-mes"
+                        v-model="form.periodo"
+                        etiqueta-anio="Año del período"
+                    />
                     <p class="text-muted-foreground text-xs">
                         El mes al que corresponde el gasto.
                     </p>
                     <InputError :message="form.errors.periodo" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="mes-pago-mes">Mes de pago</Label>
+                    <SelectorMes
+                        id="mes-pago-mes"
+                        v-model="form.mes_pago"
+                        etiqueta-anio="Año del mes de pago"
+                    />
+                    <p class="text-muted-foreground text-xs">
+                        El mes en que va en el aviso al inquilino.
+                    </p>
+                    <InputError :message="form.errors.mes_pago" />
                 </div>
 
                 <div class="grid gap-2">
