@@ -10,6 +10,7 @@ use App\Models\RentAdjustment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -71,6 +72,23 @@ class RecalcularAjustesTest extends TestCase
             EstadoAjuste::Propuesto,
             RentAdjustment::query()->where('contract_id', $this->contrato->id)->sole()->estado,
         );
+    }
+
+    /*
+     * El aviso de `back()->with('success', …)` tiene que llegar como toast a la
+     * página que sigue al redirect: antes no lo mostraba nadie.
+     */
+    public function test_el_aviso_llega_como_toast_a_la_pagina_siguiente(): void
+    {
+        $this->fakeIndec();
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->from(route('ajustes.index'))
+            ->followingRedirects()
+            ->post(route('ajustes.recalcular'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('ajustes/Index')
+                ->hasFlash('toast', ['type' => 'success', 'message' => 'Se calculó 1 ajuste.']));
     }
 
     public function test_si_la_api_falla_avisa_y_calcula_igual_con_lo_que_hay(): void

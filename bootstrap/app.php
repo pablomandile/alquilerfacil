@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\HandleTamanioTexto;
 use App\Http\Middleware\ProtegerDemo;
 use App\Http\Middleware\SoloAdmin;
 use Illuminate\Foundation\Application;
@@ -17,10 +18,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'tamanio_texto']);
 
         $middleware->web(append: [
             HandleAppearance::class,
+            // Antes que Inertia: comparte el tamaño que usan la vista y los props.
+            HandleTamanioTexto::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             // Solo con APP_DEMO: la cuenta compartida no se cambia.

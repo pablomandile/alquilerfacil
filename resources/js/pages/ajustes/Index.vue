@@ -223,19 +223,27 @@ function recalcular() {
                             </p>
                         </div>
 
-                        <!-- El número, que es lo que se viene a mirar -->
+                        <!--
+                            El número, que es lo que se viene a mirar. Con letra
+                            grande no entra en un renglón de 390 px: baja entero
+                            (flex-wrap) en vez de partir el importe o el «%».
+                        -->
                         <div
-                            class="flex items-baseline gap-2 tabular-nums lg:gap-3"
+                            class="flex flex-wrap items-baseline gap-x-2 gap-y-1 tabular-nums lg:gap-x-3"
                         >
-                            <span class="text-muted-foreground line-through">
+                            <span
+                                class="text-muted-foreground whitespace-nowrap line-through"
+                            >
                                 {{ pesos(ajuste.monto_anterior) }}
                             </span>
                             <span class="text-muted-foreground">→</span>
-                            <span class="text-lg font-semibold">
+                            <span
+                                class="text-lg font-semibold whitespace-nowrap"
+                            >
                                 {{ pesos(ajuste.monto_nuevo) }}
                             </span>
                             <span
-                                class="rounded-full px-2 py-0.5 text-xs font-medium"
+                                class="rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap"
                                 :class="
                                     ajuste.variacion >= 0
                                         ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'

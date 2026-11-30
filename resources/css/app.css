@@ -89,6 +89,25 @@
     }
 }
 
+/*
+ * Tamaño de letra elegido en Ajustes → Apariencia (App\Enums\TamanioTexto). El
+ * servidor escribe `data-texto` en <html>. En porcentaje para multiplicarse con
+ * el tamaño del navegador en vez de pisarlo; el default también en :root, para
+ * una vista suelta sin el atributo.
+ */
+:root {
+    font-size: 100%;
+}
+html[data-texto='pequenio'] {
+    font-size: 87.5%;
+}
+html[data-texto='normal'] {
+    font-size: 100%;
+}
+html[data-texto='grande'] {
+    font-size: 112.5%;
+}
+
 :root {
     /* Neutros con un tinte azul apenas perceptible, para que las superficies
        combinen con el degradado del fondo en vez de verse gris sobre azul. */

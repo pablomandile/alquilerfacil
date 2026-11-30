@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Http\Controllers\Settings\TamanioTextoController;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::inertia('settings/appearance', 'settings/Appearance')->name('appearance.edit');
 });
+
+// Sin `auth`: el tamaño de letra se elige también sin sesión (queda en cookie).
+Route::put('tamanio-texto', [TamanioTextoController::class, 'update'])
+    ->name('tamanio-texto.update');
 
 Route::get('.well-known/passkey-endpoints', function () {
     return response()->json([

@@ -2,8 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\TamanioTexto;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
+use Inertia\Inertia;
 use Inertia\Middleware;
 use Inertia\Support\Header;
 use Symfony\Component\HttpFoundation\Response;
@@ -33,6 +36,8 @@ class HandleInertiaRequests extends Middleware
      */
     public function handle(Request $request, Closure $next): Response
     {
+        $this->avisoDeLaSesionComoToast($request);
+
         $response = parent::handle($request, $next);
 
         $response->headers->set('Vary', Header::INERTIA.', Accept-Encoding');
@@ -42,6 +47,32 @@ class HandleInertiaRequests extends Middleware
         }
 
         return $response;
+    }
+
+    /**
+     * Los controladores avisan con `back()->with('success'|'error', …)`, pero el
+     * front solo muestra el toast que llega por `Inertia::flash('toast', …)`:
+     * esos mensajes no los veía nadie. Acá, en la carga que sigue al redirect,
+     * se pasan al toast. Inertia lee su flash recién al armar la página, así que
+     * alcanza con hacerlo antes de `parent::handle`.
+     *
+     * Si un controlador ya mandó un toast propio, gana ese.
+     */
+    private function avisoDeLaSesionComoToast(Request $request): void
+    {
+        if (! $request->hasSession() || isset(Inertia::getFlashed($request)['toast'])) {
+            return;
+        }
+
+        foreach (['error', 'success'] as $tipo) {
+            $mensaje = $request->session()->get($tipo);
+
+            if (is_string($mensaje) && $mensaje !== '') {
+                Inertia::flash('toast', ['type' => $tipo, 'message' => $mensaje]);
+
+                return;
+            }
+        }
     }
 
     /**
@@ -81,6 +112,9 @@ class HandleInertiaRequests extends Middleware
             'demo' => config('demo.enabled')
                 ? ['email' => config('demo.email'), 'password' => config('demo.password')]
                 : null,
+            // Tamaño de letra: lo resuelve HandleTamanioTexto (cuenta → cookie → default).
+            'tamanioTexto' => fn () => View::shared('tamanioTexto', TamanioTexto::porDefecto())->value,
+            'tamaniosTexto' => fn () => TamanioTexto::opciones(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
