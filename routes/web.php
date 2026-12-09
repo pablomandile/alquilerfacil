@@ -19,6 +19,7 @@ use App\Http\Controllers\RentAdjustmentController;
 use App\Http\Controllers\RentChargeController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TenantMessageController;
+use App\Http\Controllers\UsoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -71,6 +72,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::post('indices/sincronizar', [IndiceController::class, 'sincronizar'])
             ->name('indices.sincronizar');
+
+        // Estadísticas de uso por usuario: quién entra, cuánto y a qué.
+        Route::get('uso', UsoController::class)->name('uso.index');
     });
 
     /*

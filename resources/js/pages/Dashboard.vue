@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import {
+    Activity,
     Building2,
     CalendarClock,
     FileText,
@@ -19,6 +20,7 @@ import rutasAjustes from '@/routes/ajustes';
 import rutasCobranzas from '@/routes/cobranzas';
 import rutasGastos from '@/routes/gastos';
 import rutasPropiedades from '@/routes/propiedades';
+import rutasUso from '@/routes/uso';
 
 defineOptions({
     layout: {
@@ -27,6 +29,18 @@ defineOptions({
 });
 
 defineProps<{
+    /** Sólo para el admin: quién anduvo por la app en la última semana. */
+    uso: {
+        activos: number;
+        usuarios: number;
+        sesiones: number;
+        recientes: Array<{
+            id: number;
+            nombre: string;
+            ultima_vez_texto: string | null;
+            dispositivo: string | null;
+        }>;
+    } | null;
     mes: string;
     cobranza: {
         facturado: string;
@@ -468,6 +482,65 @@ defineProps<{
                 </ul>
             </div>
         </div>
+
+        <!-- Uso de la app: sólo el admin. El detalle, en su página. -->
+        <section v-if="uso" class="tarjeta tinte-turquesa rounded-xl border">
+            <header
+                class="flex items-center justify-between gap-3 border-b px-4 py-3"
+            >
+                <h2 class="flex items-center gap-2 text-sm font-medium">
+                    <Activity class="icono-tarjeta size-4" />
+                    Uso de la app en la última semana
+                </h2>
+                <Button as-child size="sm" variant="ghost">
+                    <Link :href="rutasUso.index()">Ver estadísticas</Link>
+                </Button>
+            </header>
+            <div class="grid gap-4 px-4 py-4 sm:grid-cols-[auto_1fr]">
+                <div
+                    class="flex gap-6 sm:flex-col sm:gap-2 sm:border-r sm:pr-6"
+                >
+                    <p class="flex items-baseline gap-1.5">
+                        <span
+                            class="text-2xl font-semibold tracking-tight tabular-nums"
+                            >{{ uso.activos }}</span
+                        >
+                        <span class="text-muted-foreground text-sm">
+                            de {{ uso.usuarios }} usuarios activos</span
+                        >
+                    </p>
+                    <p class="flex items-baseline gap-1.5">
+                        <span
+                            class="text-2xl font-semibold tracking-tight tabular-nums"
+                            >{{ uso.sesiones }}</span
+                        >
+                        <span class="text-muted-foreground text-sm">
+                            {{
+                                uso.sesiones === 1 ? 'sesión' : 'sesiones'
+                            }}</span
+                        >
+                    </p>
+                </div>
+                <ul v-if="uso.recientes.length" class="min-w-0 space-y-1.5">
+                    <li
+                        v-for="u in uso.recientes"
+                        :key="u.id"
+                        class="flex items-baseline justify-between gap-3 text-sm"
+                    >
+                        <span class="truncate font-medium">{{ u.nombre }}</span>
+                        <span class="text-muted-foreground shrink-0 text-xs">
+                            {{ u.ultima_vez_texto
+                            }}<template v-if="u.dispositivo">
+                                · {{ u.dispositivo }}</template
+                            >
+                        </span>
+                    </li>
+                </ul>
+                <p v-else class="text-muted-foreground text-sm">
+                    Todavía no hay uso registrado.
+                </p>
+            </div>
+        </section>
 
         <div class="flex flex-wrap gap-2">
             <Button as-child variant="outline" size="sm">

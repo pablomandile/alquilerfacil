@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import {
+    Activity,
     Building2,
     FileText,
     LayoutGrid,
@@ -36,6 +37,7 @@ import rutasInquilinos from '@/routes/inquilinos';
 import rutasLiquidaciones from '@/routes/liquidaciones';
 import rutasPropiedades from '@/routes/propiedades';
 import rutasPropietarios from '@/routes/propietarios';
+import rutasUso from '@/routes/uso';
 import type { NavItem } from '@/types';
 
 const page = usePage();
@@ -75,7 +77,8 @@ const dinero: NavItem[] = [
 ];
 
 // Propietarios lo ve cualquiera (se ve a sí mismo). Inquilinos, quien gestiona
-// alguna propiedad (los necesita para armar un contrato). Índices, sólo el admin.
+// alguna propiedad (los necesita para armar un contrato). Índices y el uso de la
+// app, sólo el admin.
 const referencia = computed<NavItem[]>(() => [
     { title: 'Propietarios', href: rutasPropietarios.index(), icon: Users },
     ...(puedeGestionar.value
@@ -88,7 +91,18 @@ const referencia = computed<NavItem[]>(() => [
           ]
         : []),
     ...(esAdmin.value
-        ? [{ title: 'Índices', href: rutasIndices.index(), icon: TrendingUp }]
+        ? [
+              {
+                  title: 'Índices',
+                  href: rutasIndices.index(),
+                  icon: TrendingUp,
+              },
+              {
+                  title: 'Uso de la app',
+                  href: rutasUso.index(),
+                  icon: Activity,
+              },
+          ]
         : []),
 ]);
 </script>

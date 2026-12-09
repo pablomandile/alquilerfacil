@@ -4,6 +4,7 @@ use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\HandleTamanioTexto;
 use App\Http\Middleware\ProtegerDemo;
+use App\Http\Middleware\RegistrarActividad;
 use App\Http\Middleware\SoloAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -28,6 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
             // Solo con APP_DEMO: la cuenta compartida no se cambia.
             ProtegerDemo::class,
+            // Las estadísticas de uso del admin. Escribe recién en `terminate`.
+            RegistrarActividad::class,
         ]);
 
         $middleware->alias(['admin' => SoloAdmin::class]);

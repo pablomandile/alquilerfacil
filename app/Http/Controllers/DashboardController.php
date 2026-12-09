@@ -12,6 +12,7 @@ use App\Models\Property;
 use App\Models\RentAdjustment;
 use App\Models\RentCharge;
 use App\Models\User;
+use App\Services\Uso\EstadisticasDeUso;
 use App\Support\Decimal;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request, EstadisticasDeUso $estadisticas): Response
     {
         $usuario = $request->user();
         $mes = today()->startOfMonth();
@@ -117,6 +118,8 @@ class DashboardController extends Controller
             ->values();
 
         return Inertia::render('Dashboard', [
+            // Sólo el admin: quién anduvo por la app en la última semana.
+            'uso' => $usuario->esAdmin() ? $estadisticas->resumenSemanal() : null,
             'mes' => $mes->translatedFormat('F \d\e Y'),
             'cobranza' => [
                 'facturado' => $facturado,

@@ -31,6 +31,11 @@ Schedule::command('cargos:generar')
     ->monthlyOn(1, '06:00')
     ->withoutOverlapping();
 
+// Borra la actividad y los ingresos de más de un año (los modelos `Prunable`).
+Schedule::command('model:prune')
+    ->dailyAt('03:30')
+    ->withoutOverlapping();
+
 // Solo en la demo (APP_DEMO=true): la deja como nueva todas las noches. La app
 // corre en hora de Buenos Aires.
 Schedule::command('demo:reset')

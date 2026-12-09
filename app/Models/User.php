@@ -10,6 +10,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -77,6 +78,22 @@ class User extends Authenticatable implements PasskeyUser
     public function owner(): HasOne
     {
         return $this->hasOne(Owner::class);
+    }
+
+    /**
+     * Lo que hizo en la app, por día y sección (estadísticas de uso).
+     *
+     * @return HasMany<ActividadDiaria, $this>
+     */
+    public function actividad(): HasMany
+    {
+        return $this->hasMany(ActividadDiaria::class);
+    }
+
+    /** @return HasMany<Ingreso, $this> */
+    public function ingresos(): HasMany
+    {
+        return $this->hasMany(Ingreso::class);
     }
 
     public function esAdmin(): bool

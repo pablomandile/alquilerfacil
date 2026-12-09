@@ -2,16 +2,13 @@
 
 namespace App\Providers;
 
-use App\Listeners\VincularOwnerAlIngresar;
 use App\Models\User;
 use App\Services\Indices\BcraIclSource;
 use App\Services\Indices\IndecIpcSource;
 use App\Services\Indices\SincronizadorDeIndices;
 use Carbon\CarbonImmutable;
-use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -41,7 +38,10 @@ class AppServiceProvider extends ServiceProvider
         // El admin puede todo; el resto pasa por las policies de cada modelo.
         Gate::before(fn (User $user) => $user->esAdmin() ? true : null);
 
-        Event::listen(Login::class, VincularOwnerAlIngresar::class);
+        // Los listeners de `app/Listeners` (VincularOwnerAlIngresar,
+        // RegistrarIngreso) los registra solo el descubrimiento de eventos de
+        // Laravel, por la firma de `handle()`. No sumarles un `Event::listen`:
+        // correrían dos veces (ver `php artisan event:list`).
     }
 
     /**
