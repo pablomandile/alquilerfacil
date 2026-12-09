@@ -50,10 +50,22 @@ class Owner extends Model
                 return;
             }
 
-            $owner->user_id = User::query()
+            $user = User::query()
                 ->where('email', $owner->email)
                 ->whereDoesntHave('owner')
-                ->value('id');
+                ->first();
+
+            if ($user === null) {
+                return;
+            }
+
+            $owner->user_id = $user->id;
+
+            // Cargar la ficha de alguien que se registró y está esperando es
+            // autorizarlo, si su email está verificado (ver User::booted).
+            if ($user->aprobado_at === null && $user->email_verified_at !== null) {
+                $user->forceFill(['aprobado_at' => now()])->save();
+            }
         });
     }
 

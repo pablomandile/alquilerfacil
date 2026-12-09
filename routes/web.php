@@ -20,7 +20,9 @@ use App\Http\Controllers\RentChargeController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TenantMessageController;
 use App\Http\Controllers\UsoController;
+use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 /*
  * Es una app de gestión interna: no hay nada que mostrarle a un visitante. La
@@ -46,7 +48,16 @@ Route::controller(GoogleController::class)->group(function () {
 Route::get('compartido/gastos/{document}', [ExpenseDocumentController::class, 'compartido'])
     ->whereNumber('document')->middleware(['signed', 'throttle:60,1'])->name('gastos.documentos.compartido');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+/*
+ * Pantalla de espera de una cuenta recién registrada, hasta que el admin la
+ * aprueba (middleware `aprobado`). Si ya está aprobada, al panel.
+ */
+Route::get('pendiente', fn () => request()->user()?->estaAprobado()
+    ? redirect()->route('dashboard')
+    : Inertia::render('auth/Pendiente'))
+    ->middleware('auth')->name('pendiente');
+
+Route::middleware(['auth', 'verified', 'aprobado'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     /*
@@ -75,6 +86,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Estadísticas de uso por usuario: quién entra, cuánto y a qué.
         Route::get('uso', UsoController::class)->name('uso.index');
+
+        // Cuentas: aprobar a quien se registra, quitarle el acceso o rechazarlo.
+        Route::get('usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+        Route::post('usuarios/{user}/aprobar', [UsuarioController::class, 'aprobar'])
+            ->whereNumber('user')->name('usuarios.aprobar');
+        Route::post('usuarios/{user}/revocar', [UsuarioController::class, 'revocar'])
+            ->whereNumber('user')->name('usuarios.revocar');
+        Route::delete('usuarios/{user}', [UsuarioController::class, 'destroy'])
+            ->whereNumber('user')->name('usuarios.destroy');
     });
 
     /*

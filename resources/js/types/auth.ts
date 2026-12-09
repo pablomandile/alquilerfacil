@@ -5,6 +5,7 @@ export type User = {
     name: string;
     email: string;
     rol: RolUsuario;
+    aprobado_at: string | null;
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
@@ -23,6 +24,8 @@ export type Auth = {
     esPropietario: boolean;
     /** Gestiona al menos una propiedad → puede ver los botones "Nuevo…". */
     puedeGestionar: boolean;
+    /** Sólo para el admin: cuentas que esperan su aprobación (0 si no es admin). */
+    usuariosPendientes: number;
 };
 
 export type Passkey = {

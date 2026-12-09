@@ -25,6 +25,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $google_id
  * @property string|null $avatar
  * @property RolUsuario $rol
+ * @property CarbonInterface|null $aprobado_at
  * @property CarbonInterface|null $email_verified_at
  * @property string|null $password
  * @property string|null $two_factor_secret
@@ -55,6 +56,29 @@ class User extends Authenticatable implements PasskeyUser
     ];
 
     /**
+     * Quien se registra queda pendiente hasta que el admin lo apruebe. La única
+     * excepción es quien ya figura como propietario: si el admin cargó su ficha
+     * con ese email, ya lo autorizó. Pero sólo con el email **verificado**
+     * (Google lo verifica; el registro con contraseña no), porque si no
+     * cualquiera podría registrarse con el email de un dueño y ver lo suyo.
+     *
+     * Se mira al crear la cuenta o cuando su email pasa a verificado, no en
+     * cada guardado: si el admin le quitó el acceso, no tiene que volver solo.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (User $user): void {
+            if ($user->aprobado_at !== null || $user->esAdmin()) {
+                return;
+            }
+
+            if (! $user->exists || $user->isDirty('email_verified_at')) {
+                $user->aprobarSiFiguraComoPropietario();
+            }
+        });
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -66,6 +90,7 @@ class User extends Authenticatable implements PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'rol' => RolUsuario::class,
+            'aprobado_at' => 'datetime',
             'tamanio_texto' => TamanioTexto::class,
         ];
     }
@@ -94,6 +119,34 @@ class User extends Authenticatable implements PasskeyUser
     public function ingresos(): HasMany
     {
         return $this->hasMany(Ingreso::class);
+    }
+
+    /** ¿Puede usar la app? El admin, siempre. */
+    public function estaAprobado(): bool
+    {
+        return $this->esAdmin() || $this->aprobado_at !== null;
+    }
+
+    /**
+     * Lo aprueba (sin guardar) si su email está verificado y hay una ficha de
+     * propietario con ese email. Devuelve si lo aprobó.
+     */
+    public function aprobarSiFiguraComoPropietario(): bool
+    {
+        if ($this->aprobado_at !== null || $this->email_verified_at === null) {
+            return false;
+        }
+
+        $figura = Owner::query()
+            ->where('email', $this->email)
+            ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $this->id))
+            ->exists();
+
+        if ($figura) {
+            $this->aprobado_at = now();
+        }
+
+        return $figura;
     }
 
     public function esAdmin(): bool

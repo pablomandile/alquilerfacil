@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     Activity,
+    UserCheck,
     Building2,
     CalendarClock,
     FileText,
@@ -21,12 +22,20 @@ import rutasCobranzas from '@/routes/cobranzas';
 import rutasGastos from '@/routes/gastos';
 import rutasPropiedades from '@/routes/propiedades';
 import rutasUso from '@/routes/uso';
+import rutasUsuarios from '@/routes/usuarios';
+import { computed } from 'vue';
 
 defineOptions({
     layout: {
         breadcrumbs: [{ title: 'Panel', href: dashboard() }],
     },
 });
+
+const page = usePage();
+/** Sólo el admin lo recibe distinto de 0. */
+const usuariosPendientes = computed(
+    () => page.props.auth?.usuariosPendientes ?? 0,
+);
 
 defineProps<{
     /** Sólo para el admin: quién anduvo por la app en la última semana. */
@@ -124,6 +133,24 @@ defineProps<{
                 {{ mes }}
             </p>
         </div>
+
+        <!-- Cuentas nuevas esperando que el admin las apruebe. Va arriba y no
+             sólo en el menú: en el celular el menú está escondido. -->
+        <Link
+            v-if="usuariosPendientes > 0"
+            :href="rutasUsuarios.index()"
+            class="tarjeta tinte-turquesa flex items-center gap-3 rounded-xl border px-4 py-3 text-sm"
+        >
+            <UserCheck class="icono-tarjeta size-5 shrink-0" />
+            <span class="flex-1">
+                {{
+                    usuariosPendientes === 1
+                        ? 'Hay una cuenta nueva esperando tu aprobación.'
+                        : `Hay ${usuariosPendientes} cuentas nuevas esperando tu aprobación.`
+                }}
+            </span>
+            <span class="font-medium">Revisar</span>
+        </Link>
 
         <!-- Cobranza del mes -->
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

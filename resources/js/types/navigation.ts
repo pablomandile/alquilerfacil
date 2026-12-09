@@ -11,4 +11,6 @@ export type NavItem = {
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon;
     isActive?: boolean;
+    /** Un número a la derecha del ítem (cosas para atender); 0 no se muestra. */
+    badge?: number;
 };

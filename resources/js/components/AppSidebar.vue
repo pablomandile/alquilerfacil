@@ -8,6 +8,7 @@ import {
     Receipt,
     TrendingUp,
     Users,
+    UserCheck,
     UserSquare,
     Wallet,
     PieChart,
@@ -38,11 +39,15 @@ import rutasLiquidaciones from '@/routes/liquidaciones';
 import rutasPropiedades from '@/routes/propiedades';
 import rutasPropietarios from '@/routes/propietarios';
 import rutasUso from '@/routes/uso';
+import rutasUsuarios from '@/routes/usuarios';
 import type { NavItem } from '@/types';
 
 const page = usePage();
 const esAdmin = computed(() => page.props.auth?.esAdmin ?? false);
 const puedeGestionar = computed(() => page.props.auth?.puedeGestionar ?? false);
+const usuariosPendientes = computed(
+    () => page.props.auth?.usuariosPendientes ?? 0,
+);
 
 /* En mobile el menú es un Sheet que se abre por encima de la página. Inertia
    navega sin recargar el documento, así que nada lo cierra solo: sin esto,
@@ -77,8 +82,8 @@ const dinero: NavItem[] = [
 ];
 
 // Propietarios lo ve cualquiera (se ve a sí mismo). Inquilinos, quien gestiona
-// alguna propiedad (los necesita para armar un contrato). Índices y el uso de la
-// app, sólo el admin.
+// alguna propiedad (los necesita para armar un contrato). Índices, las cuentas
+// (con el número de las que esperan aprobación) y el uso de la app, sólo el admin.
 const referencia = computed<NavItem[]>(() => [
     { title: 'Propietarios', href: rutasPropietarios.index(), icon: Users },
     ...(puedeGestionar.value
@@ -96,6 +101,12 @@ const referencia = computed<NavItem[]>(() => [
                   title: 'Índices',
                   href: rutasIndices.index(),
                   icon: TrendingUp,
+              },
+              {
+                  title: 'Usuarios',
+                  href: rutasUsuarios.index(),
+                  icon: UserCheck,
+                  badge: usuariosPendientes.value,
               },
               {
                   title: 'Uso de la app',

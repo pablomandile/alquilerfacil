@@ -21,6 +21,7 @@ enum SeccionApp: string implements Etiquetable
     case Inquilinos = 'inquilinos';
     case Indices = 'indices';
     case Cuenta = 'cuenta';
+    case Usuarios = 'usuarios';
     case Uso = 'uso';
 
     public function label(): string
@@ -37,6 +38,7 @@ enum SeccionApp: string implements Etiquetable
             self::Inquilinos => 'Inquilinos',
             self::Indices => 'Índices',
             self::Cuenta => 'Su cuenta',
+            self::Usuarios => 'Usuarios',
             self::Uso => 'Uso de la app',
         };
     }
@@ -63,6 +65,7 @@ enum SeccionApp: string implements Etiquetable
             'inquilinos' => self::Inquilinos,
             'indices' => self::Indices,
             'profile', 'security', 'user-password', 'appearance', 'tamanio-texto', 'two-factor' => self::Cuenta,
+            'usuarios' => self::Usuarios,
             'uso' => self::Uso,
             // `passkey.login` es para entrar; las demás, para manejar las propias.
             'passkey' => $nombre === 'passkey.login' || $nombre === 'passkey.login-options' ? null : self::Cuenta,

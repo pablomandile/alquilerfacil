@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\RolUsuario;
 use App\Enums\TamanioTexto;
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
@@ -107,6 +109,11 @@ class HandleInertiaRequests extends Middleware
                 'esPropietario' => (bool) $user?->esPropietario(),
                 // ¿Gestiona al menos una propiedad? (gatea los botones "Nuevo…").
                 'puedeGestionar' => (bool) $user?->gestionaAlgunaPropiedad(),
+                // Sólo para el admin: cuentas que esperan su aprobación (el
+                // número del menú). Diferido: no se consulta para nadie más.
+                'usuariosPendientes' => fn () => $user?->esAdmin()
+                    ? User::query()->whereNull('aprobado_at')->where('rol', '!=', RolUsuario::Admin)->count()
+                    : 0,
             ],
             // Datos de acceso de la demo (solo con APP_DEMO=true), para el login y la franja.
             'demo' => config('demo.enabled')
